@@ -1,0 +1,83 @@
+@page "/archivos-procesados"
+@using System.IO
+@inject IWebHostEnvironment Environment
+@inject IJSRuntime JSRuntime
+
+<h1>Archivos Procesados</h1>
+
+@if (files == null)
+{
+    <p><em>Cargando...</em></p>
+}
+else if (files.Length == 0)
+{
+    <p>No hay archivos procesados.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nombre del Archivo</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var file in files)
+            {
+                <tr>
+                    <td>@Path.GetFileName(file)</td>
+                    <td>
+                        <button class="btn btn-info" @onclick="() => ViewFileContent(file)">Ver Contenido</button>
+                        <button class="btn btn-success" @onclick="() => DownloadFile(file)">Guardar Archivo</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (!string.IsNullOrEmpty(selectedFileContent))
+{
+    <h2>Contenido de @Path.GetFileName(selectedFilePath)</h2>
+    <pre>@selectedFileContent</pre>
+    <button class="btn btn-secondary" @onclick="() => { selectedFileContent = null; selectedFilePath = null; }">Cerrar</button>
+}
+
+@code {
+    private string[] files;
+    private string processedPath;
+    private string selectedFileContent;
+    private string selectedFilePath;
+
+    protected override void OnInitialized()
+    {
+        processedPath = Path.Combine(Environment.ContentRootPath, "Processed");
+        if (!Directory.Exists(processedPath))
+        {
+            Directory.CreateDirectory(processedPath);
+        }
+        LoadFiles();
+    }
+
+    private void LoadFiles()
+    {
+        files = Directory.GetFiles(processedPath);
+        StateHasChanged();
+    }
+
+    private void ViewFileContent(string filePath)
+    {
+        selectedFilePath = filePath;
+        selectedFileContent = File.ReadAllText(filePath);
+        StateHasChanged();
+    }
+
+    private async Task DownloadFile(string filePath)
+    {
+        var fileName = Path.GetFileName(filePath);
+        var fileBytes = await File.ReadAllBytesAsync(filePath);
+        var base64 = Convert.ToBase64String(fileBytes);
+        await JSRuntime.InvokeVoidAsync("saveAsFile", fileName, base64);
+    }
+}

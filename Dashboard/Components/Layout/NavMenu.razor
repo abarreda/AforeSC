@@ -1,0 +1,33 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">Dashboard</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">Tablero</NavLink>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Normativa
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <li><NavLink class="dropdown-item" href="normativa/cus">CUS2024-20-20</NavLink></li>
+                        <li><NavLink class="dropdown-item" href="normativa/circular">Circular 19 33 A.151</NavLink></li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="carga-de-archivos">Carga de Archivos</NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="archivos-cargados">Archivos Cargados</NavLink>
+                </li>
+                <li class="nav-item">
+                    <NavLink class="nav-link" href="archivos-procesados">Archivos Procesados</NavLink>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

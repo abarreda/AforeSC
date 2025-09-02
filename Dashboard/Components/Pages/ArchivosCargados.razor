@@ -1,0 +1,97 @@
+@page "/archivos-cargados"
+@using System.IO
+@inject IWebHostEnvironment Environment
+
+<h1>Archivos Cargados</h1>
+
+@if (files == null)
+{
+    <p><em>Cargando...</em></p>
+}
+else if (files.Length == 0)
+{
+    <p>No hay archivos cargados.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nombre del Archivo</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var file in files)
+            {
+                <tr>
+                    <td>@Path.GetFileName(file)</td>
+                    <td>
+                        <button class="btn btn-primary" @onclick="() => ProcessFile(file)">Procesar</button>
+                        <button class="btn btn-info" @onclick="() => ViewFileContent(file)">Ver Contenido</button>
+                        <button class="btn btn-danger" @onclick="() => DeleteFile(file)">Eliminar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@if (!string.IsNullOrEmpty(selectedFileContent))
+{
+    <h2>Contenido de @Path.GetFileName(selectedFilePath)</h2>
+    <pre>@selectedFileContent</pre>
+    <button class="btn btn-secondary" @onclick="() => { selectedFileContent = null; selectedFilePath = null; }">Cerrar</button>
+}
+
+@code {
+    private string[] files;
+    private string uploadsPath;
+    private string processedPath;
+    private string selectedFileContent;
+    private string selectedFilePath;
+
+    protected override void OnInitialized()
+    {
+        uploadsPath = Path.Combine(Environment.ContentRootPath, "Uploads");
+        processedPath = Path.Combine(Environment.ContentRootPath, "Processed");
+
+        if (!Directory.Exists(uploadsPath))
+        {
+            Directory.CreateDirectory(uploadsPath);
+        }
+
+        if (!Directory.Exists(processedPath))
+        {
+            Directory.CreateDirectory(processedPath);
+        }
+        LoadFiles();
+    }
+
+    private void LoadFiles()
+    {
+        files = Directory.GetFiles(uploadsPath);
+        StateHasChanged();
+    }
+
+    private void ProcessFile(string filePath)
+    {
+        var fileName = Path.GetFileName(filePath);
+        var destPath = Path.Combine(processedPath, fileName);
+        File.Move(filePath, destPath);
+        LoadFiles();
+    }
+
+    private void ViewFileContent(string filePath)
+    {
+        selectedFilePath = filePath;
+        selectedFileContent = File.ReadAllText(filePath);
+        StateHasChanged();
+    }
+
+    private void DeleteFile(string filePath)
+    {
+        File.Delete(filePath);
+        LoadFiles();
+    }
+}
